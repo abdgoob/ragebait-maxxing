@@ -61,4 +61,10 @@ if(RAGEBAIT_BUILD_TESTS)
     )
     add_test(NAME game_flow_checks COMMAND game_flow_checks)
     set_tests_properties(game_flow_checks PROPERTIES WORKING_DIRECTORY "$<TARGET_FILE_DIR:game_flow_checks>")
+
+    # hussain: movement, collision and world object checks
+    add_executable(world_checks tests/world_checks.cpp ${GAME_SOURCES})
+    target_include_directories(world_checks PRIVATE ${CMAKE_SOURCE_DIR}/include)
+    target_link_libraries(world_checks PRIVATE sfml-system sfml-window sfml-graphics sfml-audio)
+    add_test(NAME world_checks COMMAND world_checks)
 endif()
