@@ -26,8 +26,14 @@ void AttemptRecorder::startAttempt(const Position& start) {
 }
 
 void AttemptRecorder::record(float dt, const Position& position) {
-    if (dt <= 0.f || currentCount_ >= MAX_FRAMES) return;
+    if (dt <= 0.f) return;
     recordTime_ += dt;
+    if (currentCount_ >= MAX_FRAMES) {
+        // hussain: out of room, keep moving the last frame so the ghost still ends where you ended
+        current_[MAX_FRAMES - 1].position = position;
+        current_[MAX_FRAMES - 1].time = recordTime_;
+        return;
+    }
     current_[currentCount_].position = position;
     current_[currentCount_].time = recordTime_;
     ++currentCount_;

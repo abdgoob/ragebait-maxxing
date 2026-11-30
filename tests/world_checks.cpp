@@ -1,4 +1,5 @@
 #include "developer/DeveloperDirector.h"
+#include "game/AttemptRecorder.h"
 #include "levels/LevelBuilder.h"
 #include "patches/PatchManager.h"
 #include "stubs/Level.h"
@@ -286,6 +287,38 @@ void checkFakeFloorAndPopup() {
     check(near(faller.getPosition().getY(), 264.f) && faller.isOnGround(), "dropped popup holds you up");
 }
 
+void checkGhost() {
+    AttemptRecorder recorder;
+    recorder.startAttempt(Position(80.f, 444.f));
+    for (int i = 1; i <= 120; ++i) recorder.record(kFrame, Position(80.f + i, 444.f));
+    recorder.finishAttempt();
+    recorder.startAttempt(Position(80.f, 444.f));
+    check(recorder.hasGhost(), "a finished attempt leaves a ghost");
+    for (int i = 0; i < 60; ++i) recorder.updateReplay(kFrame);
+    check(near(recorder.getGhostPosition().getX(), 140.f), "ghost is where you were at the same moment");
+    for (int i = 0; i < 200; ++i) recorder.updateReplay(kFrame);
+    check(near(recorder.getGhostPosition().getX(), 200.f), "ghost stays where your attempt ended");
+
+    // a really long attempt that ends standing on the plate
+    AttemptRecorder longRun;
+    longRun.startAttempt(Position(80.f, 444.f));
+    for (int i = 0; i < AttemptRecorder::MAX_FRAMES + 600; ++i) longRun.record(kFrame, Position(700.f, 444.f));
+    longRun.record(kFrame, Position(230.f, 444.f));
+    longRun.finishAttempt();
+    longRun.startAttempt(Position(80.f, 444.f));
+    for (int i = 0; i < AttemptRecorder::MAX_FRAMES + 700; ++i) longRun.updateReplay(kFrame);
+    check(near(longRun.getGhostPosition().getX(), 230.f), "ghost of a long attempt still ends where you ended");
+
+    // ghost box standing on the chapter 4 plate opens the door
+    Level level;
+    LevelBuilder::fillChapter(level, 4);
+    Player player(Position(80.f, 444.f));
+    const Position at = longRun.getGhostPosition();
+    level.setInteractionBounds(true, sf::FloatRect(at.getX(), at.getY(), 28.f, 36.f), false, sf::FloatRect());
+    step(level, player, 2, false, false, false);
+    check(level.isGhostDoorOpen(), "replayed ghost on the plate holds the door open");
+}
+
 int main() {
     checkPosition();
     checkPlayer();
@@ -295,6 +328,7 @@ int main() {
     checkSwitchAndDoor();
     checkExitsAndCheckpoints();
     checkFakeFloorAndPopup();
+    checkGhost();
     cout << "world checks passed: " << passed << "\n";
     return 0;
 }
