@@ -12,8 +12,8 @@ DeveloperDirector::DeveloperDirector() : mood_(3), deathsThisLevel_(0), patchHap
     genericTaunts_[1] = "working as intended";
     genericTaunts_[2] = "have you tried being good at the game";
     genericTaunts_[3] = "logged your death for analytics";
-    genericTaunts_[4] = "this trap is actually fair if you think about it";
-    genericTaunts_[5] = "sent a crash report to nobody";
+    genericTaunts_[4] = "that felt safe for one frame didnt it";
+    genericTaunts_[5] = "level devil would be proud of this spawn";
     genericTaunts_[6] = "maybe read the patch notes next time";
     genericTaunts_[7] = "we do not offer refunds";
 }
@@ -86,11 +86,11 @@ void DeveloperDirector::maybeDropPatch(Player& player, Level& level, PatchManage
 string DeveloperDirector::pickTaunt(TrapKind kind) const {
     switch (kind) {
         case TrapKind::Spike:
-            return "the spikes filed a complaint. stop landing on them.";
+            return "the spikes waited until you felt safe. classic.";
         case TrapKind::FakePlatform:
-            return "that floor was load bearing apparently";
+            return "floor looked solid. that was the tutorial lie.";
         case TrapKind::ControlSwap:
-            return "your keyboard might be broken (its not)";
+            return "controls flipped after you left. muscle memory says hi.";
     }
     return genericTaunts_[0];
 }
