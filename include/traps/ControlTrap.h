@@ -15,4 +15,5 @@ public:
 
 private:
     bool alreadyHit_;
+    bool insidePad_;
 };

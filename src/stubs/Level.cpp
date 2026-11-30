@@ -103,6 +103,10 @@ void Level::update(float dt, Player& player, DeveloperDirector& dev, PatchManage
 
     if (!player.isAlive()) return;
 
+    for (int i = 0; i < trapCount_; ++i) {
+        if (traps_[i] && traps_[i]->isActive()) traps_[i]->watchPlayer(player, dt);
+    }
+
     // move first so traps check where the player is now
     player.applyGravity(baseGravity_, dt);
     player.update(dt);

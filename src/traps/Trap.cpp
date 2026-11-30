@@ -20,6 +20,11 @@ void Trap::onPlayerTouch(Player& player) {
     (void)player;
 }
 
+void Trap::watchPlayer(const Player& player, float dt) {
+    (void)player;
+    (void)dt;
+}
+
 bool Trap::holdsPlayer() const { return false; }
 
 void Trap::reset() {}

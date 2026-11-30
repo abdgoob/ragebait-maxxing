@@ -12,6 +12,9 @@ public:
     static Trap* create(TrapKind kind, const Position& pos);
     static Trap* createFromTag(const string& tag, const Position& pos);
     static Trap* makeSpike(const Position& pos, float moveDist, float speed);
+    static Trap* makeHiddenSpike(const Position& pos, float popRange, float popDelay);
     static Trap* makeFakeFloor(const Position& pos, float w, float h);
+    static Trap* makeSneakyFloor(const Position& pos, float w, float h, float holdDelay);
+    static Trap* makeLateFloor(const Position& pos, float w, float h);
     static Trap* makeCtrlPad(const Position& pos);
 };

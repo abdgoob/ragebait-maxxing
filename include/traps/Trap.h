@@ -25,6 +25,8 @@ public:
 
     virtual bool hurtsPlayer(const Player& player) const = 0;
     virtual void onPlayerTouch(Player& player);
+  // proximity spikes and similar junk watch you even before you touch them
+    virtual void watchPlayer(const Player& player, float dt);
     virtual bool holdsPlayer() const;
     virtual void reset();
 
