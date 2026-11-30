@@ -66,3 +66,20 @@ pit is a hole in the one ground rect, hussain you can replace that when you do p
 same build as before, from repo/build:
 cmake --build .
 ./ragebait_maxxing
+
+30/11/2026
+
+hey team arsalan again, level devil style polish on traps (same 6 chapters, ui untouched)
+
+what changed
+hidden spikes bury in the floor with a tiny seam, pop after you stroll past (watchPlayer on Trap base, factory makeHiddenSpike)
+fake floors can hold you for a split second before dropping (makeSneakyFloor) or collapse after you clear the edge (makeLateFloor, chapter 2 pit bait)
+control pad flips your inputs when you walk OFF the purple strip not when you step on it
+levelbuilder retuned ch 1-5 with more proximity bait + sneaky/late floors but game_flow_checks still pass
+dev director got meaner death lines for spikes floors and pads
+
+factory helpers
+makeHiddenSpike, makeSneakyFloor, makeLateFloor next to the old makeSpike makeFakeFloor makeCtrlPad
+
+if cmake tests: cmake -DRAGEBAIT_BUILD_TESTS=ON .. then ./game_flow_checks from build
+otherwise just cmake --build . and ./ragebait_maxxing like always
