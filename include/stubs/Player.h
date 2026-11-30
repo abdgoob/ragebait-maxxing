@@ -20,6 +20,9 @@ public:
     void applyGravity(float strength, float dt);
     void handleInput(bool left, bool right, bool jump);
     void landOn(float surfaceY);
+    // level calls these when a solid block is in the way
+    void bumpHead(float ceilingY);
+    void stopAt(float x);
     bool isOnGround() const;
     const Position& getVelocity() const;
 

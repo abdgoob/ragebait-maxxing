@@ -149,6 +149,24 @@ void Player::landOn(float surfaceY) {
     syncBody();
 }
 
+void Player::bumpHead(float ceilingY) {
+    if (!alive_) return;
+
+    // hit something above, stop going up and start falling
+    pos_.setY(ceilingY);
+    if (velocity_.getY() < 0.f) velocity_.setY(0.f);
+    syncBody();
+}
+
+void Player::stopAt(float x) {
+    if (!alive_) return;
+
+    // walked into a wall, park right next to it
+    pos_.setX(x);
+    velocity_.setX(0.f);
+    syncBody();
+}
+
 bool Player::isOnGround() const { return onGround_; }
 const Position& Player::getVelocity() const { return velocity_; }
 

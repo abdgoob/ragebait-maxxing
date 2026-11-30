@@ -11,6 +11,9 @@ namespace {
 // sfml only counts a hit when boxes overlap, just touching the top edge isnt enough
 // so standing on a fake floor sinks the feet 1px in and the trap actually notices you
 const float kStandSink = 1.f;
+const float kScreenWidth = 960.f;
+// how much slack we give when deciding which side of a block you came from
+const float kSideSlack = 1.5f;
 
 void sceneryBox(sf::RenderTarget& target, float x, float y, float w, float h, sf::Color color) {
     sf::RectangleShape shape(sf::Vector2f(w, h));
@@ -103,18 +106,13 @@ void Level::update(float dt, Player& player, DeveloperDirector& dev, PatchManage
     // move first so traps check where the player is now
     player.applyGravity(baseGravity_, dt);
     player.update(dt);
-    if (door_ && door_->isSolid() && player.getBounds().intersects(door_->getBounds())) {
-        const sf::FloatRect wall = door_->getBounds();
-        if (oldBounds.left + oldBounds.width <= wall.left)
-            player.setPosition(wall.left - oldBounds.width, player.getPosition().getY());
-        else if (oldBounds.left >= wall.left + wall.width)
-            player.setPosition(wall.left + wall.width, player.getPosition().getY());
-        else player.setPosition(oldBounds.left, player.getPosition().getY());
-    }
+    if (door_ && door_->isSolid()) pushOut(player, oldBounds, door_->getBounds());
     for (int i = 0; i < platformCount_; ++i)
-        if (platforms_[i]->isSolid()) landOnSurface(player, oldBounds, platforms_[i]->getBounds());
+        if (platforms_[i]->isSolid()) pushOut(player, oldBounds, platforms_[i]->getBounds());
+    // the dragged popup stays one way so you can jump up onto it from below
     if (popupOn_) landOnSurface(player, oldBounds, popupBounds_);
     keepOnGround(player);
+    keepOnScreen(player);
 
     if (!player.isAlive()) {
         dev.onPlayerDeath(player, 0);
@@ -442,6 +440,54 @@ void Level::landOnSurface(Player& player, const sf::FloatRect& oldBounds, const 
     if (oldBounds.top + oldBounds.height > surface.top + 1.f) return;
     if (box.top + box.height < surface.top) return;
     player.landOn(surface.top);
+}
+
+void Level::pushOut(Player& player, const sf::FloatRect& oldBounds, const sf::FloatRect& block) {
+    const sf::FloatRect box = player.getBounds();
+    if (!box.intersects(block)) return;
+    const float blockBottom = block.top + block.height;
+    const float blockRight = block.left + block.width;
+
+    // where you were last frame tells us which side you came in from
+    if (oldBounds.top + oldBounds.height <= block.top + kSideSlack) {
+        player.landOn(block.top);
+        return;
+    }
+    if (oldBounds.top >= blockBottom - kSideSlack) {
+        player.bumpHead(blockBottom);
+        return;
+    }
+    if (oldBounds.left + oldBounds.width <= block.left + kSideSlack) {
+        player.stopAt(block.left - box.width);
+        return;
+    }
+    if (oldBounds.left >= blockRight - kSideSlack) {
+        player.stopAt(blockRight);
+        return;
+    }
+
+    // already inside (the door shut on you), take the shortest way out
+    const float fromTop = box.top + box.height - block.top;
+    const float fromBottom = blockBottom - box.top;
+    const float fromLeft = box.left + box.width - block.left;
+    const float fromRight = blockRight - box.left;
+    float best = fromTop;
+    if (fromBottom < best) best = fromBottom;
+    if (fromLeft < best) best = fromLeft;
+    if (fromRight < best) best = fromRight;
+
+    if (best == fromTop) player.landOn(block.top);
+    else if (best == fromBottom) player.bumpHead(blockBottom);
+    else if (best == fromLeft) player.stopAt(block.left - box.width);
+    else player.stopAt(blockRight);
+}
+
+void Level::keepOnScreen(Player& player) {
+    if (!player.isAlive()) return;
+    // no walking off the sides of the window
+    const sf::FloatRect box = player.getBounds();
+    if (box.left < 0.f) player.stopAt(0.f);
+    else if (box.left + box.width > kScreenWidth) player.stopAt(kScreenWidth - box.width);
 }
 
 bool Level::isGhostDoorOpen() const { return door_ && door_->isOpen(); }

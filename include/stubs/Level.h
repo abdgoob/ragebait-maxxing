@@ -62,6 +62,9 @@ private:
     sf::FloatRect popupBounds_;
     DeveloperBoss boss_;
     void landOnSurface(Player& player, const sf::FloatRect& oldBounds, const sf::FloatRect& surface);
+    // hussain: solid blocks stop you from every side, not just from above
+    void pushOut(Player& player, const sf::FloatRect& oldBounds, const sf::FloatRect& block);
+    void keepOnScreen(Player& player);
     // hussain: level owns these just like it owns the trap pointers
     const AssetManager* assets_ = 0;
     Checkpoint* checkpoint_ = 0;
