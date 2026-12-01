@@ -17,6 +17,10 @@ void checkLaterWorld();
 const char* kTestSave = "game_flow_test_save.txt";
 const char* kBadSave = "game_flow_bad_save.txt";
 
+static void skipIntro(Game& game) {
+    if (game.getState() == GameState::ChapterIntro) game.handleKey(sf::Keyboard::Enter);
+}
+
 void check(bool ok, const char* message) {
     if (ok) return;
     cerr << "failed: " << message << "\n";
@@ -179,6 +183,7 @@ int main() {
     check(!game.isSoundMuted(), "sound can be turned back on");
     game.handleKey(sf::Keyboard::Escape);
     game.mousePressed(sf::Vector2f(480.f, 255.f));
+    skipIntro(game);
     check(game.getState() == GameState::Playing, "start button works");
     check(game.getCurrentChapter() == 1, "fresh game starts chapter one");
     snapshot(game, target, "playing");
@@ -233,6 +238,7 @@ int main() {
         game.update(0.05f, false, false, false);
         snapshot(game, target, "review" + to_string(chapter));
         game.continueChapter();
+        skipIntro(game);
         check(game.getState() == (chapter < 6 ? GameState::Playing : GameState::Victory), "six chapters advance to final results");
         check(game.getHighestUnlockedChapter() >= chapter + (chapter < 6 ? 1 : 0), "chapter completion unlocks progress");
     }
@@ -245,6 +251,7 @@ int main() {
     check(game.getState() == GameState::Victory, "credits returns to results");
     game.returnToMenu();
     game.start();
+    skipIntro(game);
     snapshot(game, target, "fresh_run");
     check(game.getRunSummary().getRunDeaths() == 0 && game.getRunSummary().getRetries() == 0,
           "new run resets temporary statistics");

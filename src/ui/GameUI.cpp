@@ -1,4 +1,5 @@
 #include "ui/GameUI.h"
+#include <cmath>
 #include <iostream>
 
 using namespace std;
@@ -62,49 +63,45 @@ void GameUI::centeredText(sf::RenderTarget& target, const string& words, float x
 }
 
 void GameUI::menuBackdrop(sf::RenderTarget& target) const {
-    // just layers of rectangles and mountains, no extra scene system needed
-    box(target, 0, 0, 960, 540, sf::Color(12, 25, 43));
+    menuBackdrop(target, 0.f);
+}
+
+void GameUI::menuBackdrop(sf::RenderTarget& target, float time) const {
+    // codedex meadow home screen, same boxes as the chapter 1 land
+    for (int band = 0; band < 36; ++band) {
+        const float t = band / 35.f;
+        box(target, 0, static_cast<float>(band * 10), 960, 10,
+            sf::Color(static_cast<sf::Uint8>(70 + t * 110),
+                      static_cast<sf::Uint8>(188 + t * 40),
+                      static_cast<sf::Uint8>(236 + t * 16)));
+    }
+    box(target, 740, 56, 52, 52, sf::Color(255, 236, 140));
+    const float drift = fmod(time * 20.f, 1080.f) - 80.f;
+    for (int c = 0; c < 4; ++c) {
+        const float x = drift + c * 250.f;
+        box(target, x + 16, 64, 52, 16, sf::Color::White);
+        box(target, x, 76, 84, 18, sf::Color::White);
+        box(target, x + 28, 54, 28, 14, sf::Color(230, 246, 255));
+    }
+    for (int i = 0; i < 5; ++i) {
+        box(target, i * 210.f - 30.f, 210, 170, 90, sf::Color(40, 110, 108));
+        box(target, i * 210.f + 20.f, 180, 90, 50, sf::Color(32, 94, 96));
+    }
+    box(target, 0, 300, 960, 240, sf::Color(78, 176, 86));
+    box(target, 0, 360, 960, 180, sf::Color(52, 140, 70));
+    const int pines[6] = {30, 120, 760, 840, 900, 200};
+    for (int i = 0; i < 6; ++i) {
+        const float x = static_cast<float>(pines[i]);
+        box(target, x + 14, 318, 10, 24, sf::Color(86, 58, 42));
+        box(target, x, 300, 38, 20, sf::Color(18, 78, 48));
+        box(target, x + 6, 284, 26, 18, sf::Color(28, 110, 62));
+        box(target, x + 12, 270, 14, 16, sf::Color(54, 150, 78));
+    }
     for (int i = 0; i < 18; ++i) {
-        const float x = static_cast<float>((i * 137 + 33) % 940);
-        const float y = static_cast<float>((i * 67 + 25) % 285);
-        box(target, x, y, i % 3 == 0 ? 4.f : 2.f, 2, sf::Color(65, 118, 134));
+        const float sway = sin(time * 2.2f + i) * 2.f;
+        box(target, 40.f + i * 50.f, 430.f + sway, 8, 8, sf::Color(236, 118, 168));
     }
-    // pixel moon behind the landscape
-    box(target, 760, 64, 64, 48, sf::Color(107, 201, 194));
-    box(target, 752, 72, 80, 32, sf::Color(107, 201, 194));
-    box(target, 760, 64, 20, 16, sf::Color(153, 229, 208));
-    box(target, 796, 82, 16, 12, sf::Color(78, 166, 172));
-    for (int layer = 0; layer < 2; ++layer) {
-        for (int i = 0; i < 7; ++i) {
-            sf::ConvexShape mountain;
-            mountain.setPointCount(3);
-            const float x = i * 175.f - 90.f;
-            const float y = 220.f + ((i * 43) % 100) + layer * 80.f;
-            mountain.setPoint(0, sf::Vector2f(x, 500));
-            mountain.setPoint(1, sf::Vector2f(x + 110, y));
-            mountain.setPoint(2, sf::Vector2f(x + 240, 500));
-            mountain.setFillColor(layer == 0 ? sf::Color(22, 57, 73) : sf::Color(18, 42, 58));
-            target.draw(mountain);
-        }
-    }
-    // side ruins keep the middle quiet enough to read the menu
-    for (int side = 0; side < 2; ++side) {
-        const float x = side == 0 ? 54.f : 790.f;
-        box(target, x, 316, 108, 170, sf::Color(14, 29, 46));
-        box(target, x + 8, 324, 92, 154, sf::Color(30, 53, 67));
-        for (int row = 0; row < 4; ++row) {
-            box(target, x + 16, 337.f + row * 33, 76, 25, sf::Color(17, 34, 49));
-            box(target, x + 23, 345.f + row * 33, 5, 5, sf::Color(67, 181, 172));
-            box(target, x + 34, 345.f + row * 33, 5, 5, sf::Color(166, 88, 144));
-        }
-    }
-    box(target, 0, 482, 960, 58, sf::Color(35, 28, 49));
-    box(target, 0, 482, 960, 6, sf::Color(78, 166, 151));
-    box(target, 0, 488, 960, 8, sf::Color(43, 91, 92));
-    for (int i = 0; i < 40; ++i) {
-        box(target, i * 24.f, 488, 12, i % 3 == 0 ? 14.f : 7.f, sf::Color(43, 91, 92));
-        box(target, i * 24.f + 4, 510.f + (i % 3) * 8.f, 6, 4, sf::Color(63, 46, 65));
-    }
+    box(target, 0, 500, 960, 40, sf::Color(28, 72, 48));
 }
 
 void GameUI::menuButton(sf::RenderTarget& target, const string& words, const string& key,

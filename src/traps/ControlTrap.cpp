@@ -19,13 +19,11 @@ bool ControlTrap::hurtsPlayer(const Player& player) const {
 }
 
 void ControlTrap::onPlayerTouch(Player& player) {
-    const bool inside = player.getBounds().intersects(shape_.getGlobalBounds());
-    if (inside && !insidePad_) insidePad_ = true;
-    if (!inside && insidePad_ && !alreadyHit_) {
-        // flip when you leave, not when you step on it (level devil vibes)
+    if (alreadyHit_) return;
+
+    if (player.getBounds().intersects(shape_.getGlobalBounds())) {
         player.setControlsFlipped(!player.areControlsFlipped());
         alreadyHit_ = true;
-        insidePad_ = false;
         shape_.setFillColor(sf::Color(80, 50, 110));
     }
 }

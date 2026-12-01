@@ -22,6 +22,7 @@ public:
     TrapKind getKind() const;
     bool isActive() const;
     void setActive(bool on);
+    void setFillColor(const sf::Color& color);
 
     virtual bool hurtsPlayer(const Player& player) const = 0;
     virtual void onPlayerTouch(Player& player);

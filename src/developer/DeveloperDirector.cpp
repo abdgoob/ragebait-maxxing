@@ -8,14 +8,18 @@
 using namespace std;
 
 DeveloperDirector::DeveloperDirector() : mood_(3), deathsThisLevel_(0), patchHappy_(false) {
-    genericTaunts_[0] = "skill issue tbh";
-    genericTaunts_[1] = "working as intended";
-    genericTaunts_[2] = "have you tried being good at the game";
-    genericTaunts_[3] = "logged your death for analytics";
-    genericTaunts_[4] = "that felt safe for one frame didnt it";
-    genericTaunts_[5] = "level devil would be proud of this spawn";
-    genericTaunts_[6] = "maybe read the patch notes next time";
-    genericTaunts_[7] = "we do not offer refunds";
+    genericTaunts_[0] = "you died to a rectangle. sit with that.";
+    genericTaunts_[1] = "i didnt even try that time. you just folded.";
+    genericTaunts_[2] = "muscle memory? cute. i own that too.";
+    genericTaunts_[3] = "logged. tagged. mocked. shipped.";
+    genericTaunts_[4] = "you hesitated. thats why youre dead.";
+    genericTaunts_[5] = "confidence is a bug. i patched it.";
+    genericTaunts_[6] = "the floor filed a restraining order.";
+    genericTaunts_[7] = "if this was luck based youd still lose.";
+    genericTaunts_[8] = "retrying the same mistake is a personality.";
+    genericTaunts_[9] = "your funeral, my telemetry.";
+    genericTaunts_[10] = "skill issue, but like, medically.";
+    genericTaunts_[11] = "we do not offer refunds. or dignity.";
 }
 
 void DeveloperDirector::setPatchHappy(bool on) { patchHappy_ = on; }
@@ -34,30 +38,34 @@ void DeveloperDirector::onPlayerDeath(Player& player, const Trap* trap) {
 
 void DeveloperDirector::onLevelStart(const Level& level) {
     deathsThisLevel_ = 0;
-    lastTaunt_ = "welcome to " + level.getName() + " (no refunds)";
-    if (level.getName() == "04 unpaid intern") lastTaunt_ = "need help? record yourself on the plate, then retry.";
-    if (level.getName() == "05 accept all cookies") lastTaunt_ = "that popup is load bearing. drag it over the gap.";
-    if (level.getName() == "06 the final hotfix") lastTaunt_ = "i marked where im about to delete you. move.";
+    lastTaunt_ = "welcome to " + level.getName() + ". i already know how you die.";
+    if (level.getName() == "04 unpaid intern") lastTaunt_ = "need help? record yourself on the plate, then retry. unpaid of course.";
+    if (level.getName() == "05 accept all cookies") lastTaunt_ = "that popup is load bearing. drag it. yes, this is your life now.";
+    if (level.getName() == "06 the final hotfix") lastTaunt_ = "i marked where im about to delete you. move, intern.";
     mood_ = 3;
 }
 
 void DeveloperDirector::onRetry(Player& player) {
     player.respawn();
-    const char* retries[3] = { "same plan again? bold research method.",
-        "your last attempt is now a cautionary tale.", "respawned. the floor has requested a rematch." };
-    lastTaunt_ = retries[deathsThisLevel_ % 3];
+    const char* retries[4] = {
+        "same route. same funeral. love the consistency.",
+        "respawned so i can watch it again in 4k.",
+        "the floor asked for a rematch. i said yes for you.",
+        "bold of you to come back like you learned something."
+    };
+    lastTaunt_ = retries[deathsThisLevel_ % 4];
 }
 
 void DeveloperDirector::onFakeCheckpoint() {
-    lastTaunt_ = "progress saved*  *in my imagination. skill issue.";
+    lastTaunt_ = "progress saved*  *in a text file i deleted. skill issue.";
 }
 
 void DeveloperDirector::onFakeExit(int chapter) {
-    if (chapter == 1) lastTaunt_ = "congrats! your floor subscription just expired. jump.";
-    else if (chapter == 2) lastTaunt_ = "wrong door. spikes installed. this is clearly your fault.";
-    else if (chapter == 3) lastTaunt_ = "victory rolled back. left is right. thanks for beta testing.";
-    else if (chapter == 4) lastTaunt_ = "your ghost did the work. i moved the exit anyway.";
-    else lastTaunt_ = "thanks for accepting the cookies. actual door is further right.";
+    if (chapter == 1) lastTaunt_ = "aww you thought that door was real. floor expires. real exit is further right.";
+    else if (chapter == 2) lastTaunt_ = "wrong door, tourist. spikes warming up. back up then take the far one.";
+    else if (chapter == 3) lastTaunt_ = "victory rolled back. left is right now. thanks for the free qa.";
+    else if (chapter == 4) lastTaunt_ = "your ghost did the work. i moved the exit because i felt like it.";
+    else lastTaunt_ = "cookies accepted. your data, my door. actual exit is further right.";
     mood_ = 5;
 }
 
@@ -74,23 +82,39 @@ void DeveloperDirector::maybeDropPatch(Player& player, Level& level, PatchManage
     int every = patchHappy_ ? 1 : 2;
     if (deathsThisLevel_ > 0 && deathsThisLevel_ % every == 0 && !pm.hasPending()) {
         if (deathsThisLevel_ % 4 == 0) {
-            lastPatchReason_ = "you keep dying so im changing gravity";
+            lastPatchReason_ = "you keep dying so im changing gravity. cope.";
             pm.queuePatch(new GravityPatch(1300.f));
         } else {
-            lastPatchReason_ = "controls felt too intuitive";
+            lastPatchReason_ = "controls felt too intuitive. i fixed that.";
             pm.queuePatch(new ControlPatch());
         }
     }
 }
 
 string DeveloperDirector::pickTaunt(TrapKind kind) const {
-    switch (kind) {
-        case TrapKind::Spike:
-            return "the spikes waited until you felt safe. classic.";
-        case TrapKind::FakePlatform:
-            return "floor looked solid. that was the tutorial lie.";
-        case TrapKind::ControlSwap:
-            return "controls flipped after you left. muscle memory says hi.";
+    if (kind == TrapKind::Spike) {
+        const char* lines[3] = {
+            "spikes waited until you felt clever. then they ate you.",
+            "you jumped INTO them. i almost respect the commitment.",
+            "the spikes didnt move. your ego did."
+        };
+        return lines[deathsThisLevel_ % 3];
+    }
+    if (kind == TrapKind::FakePlatform) {
+        const char* lines[3] = {
+            "that floor was a lie with extra steps. you bought it.",
+            "solid looking. load bearing. gone. you.",
+            "you stood on a punchline. thats on you."
+        };
+        return lines[deathsThisLevel_ % 3];
+    }
+    if (kind == TrapKind::ControlSwap) {
+        const char* lines[3] = {
+            "left is right. your brain is still buffering.",
+            "keyboard works. you dont.",
+            "you walked yourself into traffic. artistic."
+        };
+        return lines[deathsThisLevel_ % 3];
     }
     return genericTaunts_[0];
 }

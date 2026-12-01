@@ -11,7 +11,7 @@ class PatchManager;
 
 class DeveloperDirector {
 public:
-    static const int TAUNT_COUNT = 8;
+    static const int TAUNT_COUNT = 12;
 
     DeveloperDirector();
 

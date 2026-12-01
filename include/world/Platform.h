@@ -28,11 +28,14 @@ public:
     void setColor(const sf::Color& color);
     void setEnabled(bool on);
     bool isEnabled() const;
+    void setJumpThrough(bool on);
+    bool isJumpThrough() const;
 
 protected:
     float w_;
     float h_;
     bool enabled_;
+    bool jumpThrough_;
     Position lastMove_;
     sf::RectangleShape shape_;
 

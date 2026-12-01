@@ -66,12 +66,16 @@ bool DeveloperBoss::isControlWarning() const {
 }
 void DeveloperBoss::draw(sf::RenderTarget& target) const {
     const sf::Color face = defeated_ ? sf::Color(100, 230, 180) : sf::Color(244, 124, 144);
+    bossBox(target, 330, 150, 300, 16, sf::Color(40, 90, 160, 120));
+    bossBox(target, 360, 130, 240, 10, sf::Color(80, 200, 255, 90));
     bossBox(target, 390, 174, 180, 105, sf::Color(66, 77, 105));
     bossBox(target, 399, 183, 162, 87, sf::Color(11, 20, 36));
     bossBox(target, 431, 209, 20, 8, face);
     bossBox(target, 509, 209, 20, 8, face);
     bossBox(target, 457, 244, 46, 5, face);
     bossBox(target, 468, 279, 24, 18, sf::Color(66, 77, 105));
+    bossBox(target, 420, 168, 8, 8, sf::Color(80, 220, 255));
+    bossBox(target, 532, 168, 8, 8, sf::Color(80, 220, 255));
     if (phase_ < 2) {
         const float warning = phase_ == 0 ? 0.85f : 0.62f;
         const bool firing = attackTime_ >= warning && attackTime_ < warning + 0.26f;

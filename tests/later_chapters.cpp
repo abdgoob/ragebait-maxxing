@@ -6,6 +6,10 @@ void check(bool ok, const char* message);
 void snapshot(Game& game, sf::RenderTexture& target, const string& name);
 void checkFrozenScreen(Game& game, sf::RenderTexture& target);
 
+static void skipIntro(Game& game) {
+    if (game.getState() == GameState::ChapterIntro) game.handleKey(sf::Keyboard::Enter);
+}
+
 void checkLaterChapters(sf::RenderTexture& target) {
     const char* save = "later_chapter_test_save.txt";
     ProgressSave progress;
@@ -15,6 +19,7 @@ void checkLaterChapters(sf::RenderTexture& target) {
     Game game("assets/", save);
     check(!game.startChapter(7), "out of range chapter never loads a fallback layout");
     check(game.startChapter(4), "unlocked ghost chapter starts");
+    skipIntro(game);
     snapshot(game, target, "chapter4");
     for (int i = 0; i < 40; ++i) game.update(1.f / 60, false, true, false);
     for (int i = 0; i < 20; ++i) game.update(1.f / 60, false, false, false);
@@ -32,6 +37,7 @@ void checkLaterChapters(sf::RenderTexture& target) {
     }
     check(game.getState() == GameState::ChapterClear, "real ghost holds plate while player passes door and exits");
     game.continueChapter();
+    skipIntro(game);
     check(game.getCurrentChapter() == 5 && !game.hasGhost(), "chapter five clears ghost and starts popup");
     snapshot(game, target, "chapter5");
     game.mousePressed(sf::Vector2f(600, 240));
@@ -57,6 +63,7 @@ void checkLaterChapters(sf::RenderTexture& target) {
     }
     check(game.getState() == GameState::ChapterClear, "popup bridge and two jumps reach the real chapter five exit");
     game.continueChapter();
+    skipIntro(game);
     check(game.getCurrentChapter() == 6 && !game.hasPopupPlatform(), "chapter six clears popup state");
     snapshot(game, target, "chapter6");
     game.pause();

@@ -23,6 +23,7 @@ enum class LevelEvent { None, Checkpoint, FakeCheckpoint, FakeExit, RealExit, Bo
 class Level {
 public:
     static const int MAX_TRAPS = 32;
+    static const int MAX_PLATFORMS = 16;
 
     Level();
     explicit Level(const string& name);
@@ -40,6 +41,8 @@ public:
     const DeveloperBoss& getBoss() const;
     LevelEvent takeEvent();
     bool hasBetrayed() const;
+    float getBetrayalSecondsLeft() const;
+    string getBetrayalHint() const;
     void setBaseGravity(float g);
     float getBaseGravity() const;
 
@@ -54,7 +57,7 @@ public:
 private:
     PressureSwitch* plate_ = 0;
     Door* door_ = 0;
-    Platform* platforms_[8] = {0};
+    Platform* platforms_[MAX_PLATFORMS] = {0};
     int platformCount_ = 0;
     bool ghostOn_ = false;
     bool popupOn_ = false;
@@ -72,6 +75,8 @@ private:
     int chapter_ = 1;
     bool betrayed_ = false;
     float betrayalTimer_ = 0.f;
+    bool betrayalNudged_ = false;
+    float sceneTime_ = 0.f;
     float glitchTimer_ = 0.f;
     LevelEvent event_ = LevelEvent::None;
     Trap* finishSpike_ = 0; // borrowed from traps_, never delete this twice
@@ -88,6 +93,7 @@ private:
 
     void keepOnGround(Player& player);
     void drawBackground(sf::RenderTarget& target) const;
+    void nudgePlayerFromBetrayal(Player& player);
 
     Level(const Level& other);
     Level& operator=(const Level& other);

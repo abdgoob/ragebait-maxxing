@@ -83,3 +83,37 @@ makeHiddenSpike, makeSneakyFloor, makeLateFloor next to the old makeSpike makeFa
 
 if cmake tests: cmake -DRAGEBAIT_BUILD_TESTS=ON .. then ./game_flow_checks from build
 otherwise just cmake --build . and ./ragebait_maxxing like always
+
+30/11/2026 (pm)
+
+hey team quick follow up on playability and backgrounds
+
+fake exit got a ~0.75s orange countdown banner before floor/spike/door traps actually arm so you are not insta deleted after the prank door
+fake victory screen now sends you back to spawn with a plain hint instead of standing on the trap
+each chapter background is its own codedex-ish pixel land (8px tiles, different palette per chapter 1-6)
+chapter 1 pit still uses sneaky floor hold so it feels mean but readable
+resumeAfterFakeVictory in Game.cpp if you are tracing the flow
+
+01/12/2026
+
+background pass 2 — not recolored clones anymore
+each chapter gets its own codedex-ish scene in Level.cpp drawLand* (meadow/highway/void/office/cookie/forge)
+sceneTime_ animates clouds, flowers, belts, gears etc, still just sceneryBox and pixelTile like before
+
+01/12/2026 night
+
+visual pass 3
+chapter lands actually look different now (meadow/pines/crt, dusk highway, patch braces, office towers, cookie ovens, lava gears)
+menu uses the codedex meadow too, clouds drift
+real chapter clear is its own green CARD that says CHAPTER N CLEARED so it cant be confused with the fake congratulations
+dev taunts got meaner on purpose
+fake floors recolor to match the chapter ground so the lid still blends
+
+01/12/2026 worlds + intros
+
+six actual environments now: false garden / foundry / corrupted servers / automation plant / broken desktop / system core
+jump-through ledges for extra routes, original traps and puzzles stay
+chapter intro with split curtains, enter/click skips, intro time does not count
+hud has 6 chapter pips, clear screen previews the next world
+boss got extra core rings so chapter 6 reads as the reactor
+chapter select was spilling names so its actual cards now (short labels, thumbs, CLEARED/OPEN/LOCKED) not those oversized menu buttons

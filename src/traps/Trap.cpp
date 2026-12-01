@@ -15,6 +15,7 @@ Trap::~Trap() {}
 TrapKind Trap::getKind() const { return kind_; }
 bool Trap::isActive() const { return active_; }
 void Trap::setActive(bool on) { active_ = on; }
+void Trap::setFillColor(const sf::Color& color) { shape_.setFillColor(color); }
 
 void Trap::onPlayerTouch(Player& player) {
     (void)player;

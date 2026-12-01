@@ -11,6 +11,7 @@ class LevelBuilder {
 public:
     static void fillChapter(Level& level, int chapter);
     static const char* chapterName(int chapter);
+    static const char* environmentName(int chapter);
 
 private:
     static void chapterOne(Level& level);

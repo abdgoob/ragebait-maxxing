@@ -19,7 +19,7 @@ void checkPlayableRoutes() {
         LevelBuilder::fillChapter(level, chapter);
         bool jump = false;
         bool won = false;
-        for (int frame = 0; frame < 500 && player.isAlive(); ++frame) {
+        for (int frame = 0; frame < 680 && player.isAlive(); ++frame) {
             if (player.isOnGround() && jump) jump = false;
             for (int i = 0; i < 5; ++i) if (frame == jumpFrames[chapter - 1][i]) jump = true;
             const bool moving = frame >= waits[chapter - 1];
@@ -81,7 +81,7 @@ void checkTrolls() {
 
         // wait on safe ground while the short warning runs out
         player.setPosition(915.f, 444.f);
-        for (int i = 0; i < 50; ++i) level.update(0.01f, player, dev, patches);
+        for (int i = 0; i < 90; ++i) level.update(0.01f, player, dev, patches);
         check(player.isAlive(), "betrayal leaves a safe reachable landing");
         player.setPosition(915.f, 444.f);
         level.update(0.01f, player, dev, patches);

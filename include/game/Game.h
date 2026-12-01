@@ -16,6 +16,7 @@ using namespace std;
 
 enum class GameState {
     Menu,
+    ChapterIntro,
     Playing,
     Paused,
     Dead,
@@ -108,6 +109,7 @@ private:
     float messageTimer_;
     float patchPopupTimer_;
     float stateTimer_;
+    float sceneClock_;
     string message_;
     string patchMessage_;
     MenuPage menuPage_;
@@ -119,10 +121,17 @@ private:
     void handleMenuKey(sf::Keyboard::Key key);
     void handleMenuClick(const sf::Vector2f& mouse);
     void showMessage(const string& words);
+    void resumeAfterFakeVictory();
     void checkPatchMessage();
+    void beginIntro();
+    void skipIntro();
     void drawHud(sf::RenderTarget& target) const;
+    void drawChapterPips(sf::RenderTarget& target) const;
     void drawScreen(sf::RenderTarget& target) const;
+    void drawClearScreen(sf::RenderTarget& target) const;
+    void drawIntro(sf::RenderTarget& target) const;
     void drawMenu(sf::RenderTarget& target) const;
+    void drawEnvThumb(sf::RenderTarget& target, int chapter, float x, float y, float w, float h) const;
 
     Game(const Game& other);
     Game& operator=(const Game& other);

@@ -5,7 +5,7 @@ using namespace std;
 Platform::Platform() : Platform(Position(0.f, 0.f), 100.f, 20.f) {}
 
 Platform::Platform(const Position& pos, float width, float height)
-    : GameObject(pos, "platform"), w_(width), h_(height), enabled_(true), lastMove_(0.f, 0.f) {
+    : GameObject(pos, "platform"), w_(width), h_(height), enabled_(true), jumpThrough_(false), lastMove_(0.f, 0.f) {
     // same colour as the old ground so nothing looks different yet
     shape_.setFillColor(sf::Color(60, 60, 70));
     syncShape();
@@ -53,6 +53,8 @@ void Platform::setRect(float x, float y, float width, float height) {
 void Platform::setColor(const sf::Color& color) { shape_.setFillColor(color); }
 void Platform::setEnabled(bool on) { enabled_ = on; }
 bool Platform::isEnabled() const { return enabled_; }
+void Platform::setJumpThrough(bool on) { jumpThrough_ = on; }
+bool Platform::isJumpThrough() const { return jumpThrough_; }
 
 void Platform::syncShape() {
     shape_.setSize(sf::Vector2f(w_, h_));
