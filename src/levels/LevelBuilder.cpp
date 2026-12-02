@@ -73,10 +73,14 @@ void LevelBuilder::fillChapter(Level& level, int chapter) {
     else if (chapter == 4) {
         level.addTrap(TrapFactory::makeSpike(Position(470.f, kSpikeY), 35.f, 2.8f));
         level.addTrap(TrapFactory::makeHiddenSpike(Position(545.f, kSpikeY), 50.f, 0.34f));
+        // hussain: boulder hangs right over the fake exit and drops 0.2s after you get there
+        level.addTrap(TrapFactory::makeBoulder(801.f, 0.2f, 100.f, 220.f, 1000.f, 785.f, true));
     } else if (chapter == 5) {
         level.setPit(340.f, 700.f);
         level.addTrap(TrapFactory::makeHiddenSpike(Position(318.f, kSpikeY), 38.f, 0.3f));
         level.addTrap(TrapFactory::makeSpike(Position(750.f, kSpikeY), 12.f, 2.2f));
+        // hussain: boulder drops behind the spawn and chases you to the pit, figure out the popup fast
+        level.addTrap(TrapFactory::makeBoulder(4.f, 3.4f, 45.f, 100.f, 340.f));
     }
     level.setupTrolls(chapter);
     addChapterLedges(level, chapter);

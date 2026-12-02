@@ -16,7 +16,7 @@ class Player;
 class DeveloperDirector;
 class PatchManager;
 
-enum class LevelEvent { None, Checkpoint, FakeCheckpoint, FakeExit, RealExit, BossFakeWin, BossWin };
+enum class LevelEvent { None, Checkpoint, FakeCheckpoint, FakeExit, RealExit, BossWin };
 
 // bare level shell, mostly here so traps have somewhere to live
 
@@ -36,9 +36,15 @@ public:
     void setupTrolls(int chapter);
     void setAssets(const AssetManager* assets);
     void setInteractionBounds(bool ghostOn, const sf::FloatRect& ghost, bool popupOn, const sf::FloatRect& popup);
+    // hussain: the dragged taunt box, only the final boss cares about it
+    void setShield(bool on, const sf::FloatRect& shield);
+    // hussain: which trap killed you last, game uses it for death hints
+    bool wasLastHitBy(TrapKind kind) const;
     void addPlatform(Platform* platform);
     bool isGhostDoorOpen() const;
     const DeveloperBoss& getBoss() const;
+    bool takeBossBlocked();
+    bool takeBossLockedOn();
     LevelEvent takeEvent();
     bool hasBetrayed() const;
     float getBetrayalSecondsLeft() const;
@@ -63,6 +69,11 @@ private:
     bool popupOn_ = false;
     sf::FloatRect ghostBounds_;
     sf::FloatRect popupBounds_;
+    bool hitByTrap_ = false;
+    TrapKind lastHit_ = TrapKind::Spike;
+    bool shieldOn_ = false;
+    sf::FloatRect shield_;
+    float floorOpen_ = 0.f; // how far the floor has split after the dev dies
     DeveloperBoss boss_;
     void landOnSurface(Player& player, const sf::FloatRect& oldBounds, const sf::FloatRect& surface);
     // hussain: solid blocks stop you from every side, not just from above

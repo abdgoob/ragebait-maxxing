@@ -29,19 +29,18 @@ void DeveloperDirector::onPlayerDeath(Player& player, const Trap* trap) {
     ++deathsThisLevel_;
     adjustMood(true);
 
-    if (trap) {
-        lastTaunt_ = pickTaunt(trap->getKind());
-    } else {
-        lastTaunt_ = genericTaunts_[deathsThisLevel_ % TAUNT_COUNT];
-    }
+    // hussain: a new line on every death, never the same one twice in a row
+    string next = trap ? pickTaunt(trap->getKind()) : genericTaunts_[deathsThisLevel_ % TAUNT_COUNT];
+    if (next == lastTaunt_) next = genericTaunts_[(deathsThisLevel_ + 5) % TAUNT_COUNT];
+    lastTaunt_ = next;
 }
 
 void DeveloperDirector::onLevelStart(const Level& level) {
     deathsThisLevel_ = 0;
     lastTaunt_ = "welcome to " + level.getName() + ". i already know how you die.";
     if (level.getName() == "04 unpaid intern") lastTaunt_ = "need help? record yourself on the plate, then retry. unpaid of course.";
-    if (level.getName() == "05 accept all cookies") lastTaunt_ = "that popup is load bearing. drag it. yes, this is your life now.";
-    if (level.getName() == "06 the final hotfix") lastTaunt_ = "i marked where im about to delete you. move, intern.";
+    if (level.getName() == "05 accept all cookies") lastTaunt_ = "press each x twice. one popup is load bearing. which one? thats the fun part.";
+    if (level.getName() == "06 the final hotfix") lastTaunt_ = "my beam follows you. running wont help. nothing will.";
     mood_ = 3;
 }
 
@@ -116,7 +115,16 @@ string DeveloperDirector::pickTaunt(TrapKind kind) const {
         };
         return lines[deathsThisLevel_ % 3];
     }
-    return genericTaunts_[0];
+    if (kind == TrapKind::Boulder) {
+        const char* lines[4] = {
+            "a rock. you lost a race to a rock.",
+            "the boulder had one job and it did it.",
+            "rolling at 100 pixels a second. you at zero.",
+            "you heard it coming and still stood there."
+        };
+        return lines[deathsThisLevel_ % 4];
+    }
+    return genericTaunts_[deathsThisLevel_ % TAUNT_COUNT];
 }
 
 void DeveloperDirector::adjustMood(bool playerDied) {

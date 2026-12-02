@@ -26,6 +26,8 @@ set(GAME_SOURCES
     src/traps/FakePlatform.cpp
     src/traps/ControlTrap.cpp
     src/traps/TrapFactory.cpp
+    src/traps/BoulderTrap.cpp
+    src/ui/TauntBox.cpp
     src/patches/PatchEffect.cpp
     src/patches/GravityPatch.cpp
     src/patches/ControlPatch.cpp

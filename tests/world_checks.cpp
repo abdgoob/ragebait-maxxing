@@ -4,6 +4,7 @@
 #include "patches/PatchManager.h"
 #include "stubs/Level.h"
 #include "stubs/Player.h"
+#include "traps/BoulderTrap.h"
 #include "traps/TrapFactory.h"
 #include "world/Door.h"
 #include "world/MovingPlatform.h"
@@ -319,6 +320,74 @@ void checkGhost() {
     check(level.isGhostDoorOpen(), "replayed ghost on the plate holds the door open");
 }
 
+void checkBoulder() {
+    // on its own: hangs at the top, drops, then rolls into whoever is standing there
+    Level level;
+    Trap* rock = TrapFactory::makeBoulder(4.f, 0.5f, 45.f, 100.f, 340.f);
+    level.addTrap(rock);
+    BoulderTrap* boulder = static_cast<BoulderTrap*>(rock);
+    Player idle(Position(200.f, 444.f));
+    step(level, idle, 20, false, false, false);
+    check(idle.isAlive() && boulder->isWaiting(), "boulder waits at the top before it drops");
+    step(level, idle, 360, false, false, false);
+    check(!idle.isAlive(), "rolling boulder flattens a player who stands still");
+
+    // rolls off the pit edge and is gone, a restart brings it back
+    Level pit;
+    pit.setPit(340.f, 700.f);
+    Trap* rock2 = TrapFactory::makeBoulder(4.f, 0.2f, 45.f, 100.f, 340.f);
+    pit.addTrap(rock2);
+    BoulderTrap* faller = static_cast<BoulderTrap*>(rock2);
+    Player away(Position(800.f, 444.f));
+    step(pit, away, 600, false, false, false);
+    check(faller->isGone() && !faller->isActive() && away.isAlive(), "boulder drops into the pit and stays gone");
+    pit.resetTraps();
+    check(faller->isWaiting() && faller->isActive(), "restart puts the boulder back at the top");
+
+    // chapter 5: you get a few seconds to work out the popup bridge
+    Level five;
+    LevelBuilder::fillChapter(five, 5);
+    Player slow(Position(80.f, 444.f));
+    step(five, slow, 420, false, false, false);
+    check(!slow.isAlive(), "chapter five boulder gets you if you never move");
+    five.resetTraps();
+    Player thinker(Position(80.f, 444.f));
+    step(five, thinker, 180, false, false, false); // three seconds of figuring it out
+    five.setInteractionBounds(false, sf::FloatRect(), true, sf::FloatRect(350.f, 420.f, 320.f, 12.f));
+    LevelEvent seen = LevelEvent::None;
+    bool jump = false;
+    int jumps = 0;
+    for (int i = 0; i < 600 && thinker.isAlive() && seen != LevelEvent::RealExit; ++i) {
+        const sf::FloatRect box = thinker.getBounds();
+        if (jumps == 0 && box.left > 270.f) { jump = true; ++jumps; }
+        if (jumps == 1 && box.left > 470.f) jump = false;
+        if (jumps == 1 && box.left > 650.f) { jump = true; ++jumps; }
+        if (jumps == 2 && box.left > 810.f) jump = false;
+        const LevelEvent e = step(five, thinker, 1, false, true, jump);
+        if (e != LevelEvent::None) seen = e;
+    }
+    check(thinker.isAlive() && seen == LevelEvent::RealExit, "chapter five bridge still beats the boulder after a pause");
+
+    // chapter 4: boulder hangs over the fake exit and drops 0.2s after you get there
+    Level four;
+    LevelBuilder::fillChapter(four, 4);
+    Player early(Position(700.f, 444.f));
+    step(four, early, 30, false, false, false);
+    check(early.isAlive(), "chapter four boulder waits until you reach the fake exit");
+    four.resetTraps();
+    Player loiter(Position(810.f, 444.f));
+    step(four, loiter, 120, false, false, false);
+    check(!loiter.isAlive(), "standing on the chapter four fake exit gets you flattened");
+    four.resetTraps();
+    Player runner(Position(700.f, 444.f));
+    LevelEvent last = LevelEvent::None;
+    for (int i = 0; i < 300 && runner.isAlive() && last != LevelEvent::RealExit; ++i) {
+        const LevelEvent e = step(four, runner, 1, false, true, false);
+        if (e != LevelEvent::None) last = e;
+    }
+    check(runner.isAlive() && last == LevelEvent::RealExit, "running straight on in chapter four outruns the boulder");
+}
+
 int main() {
     checkPosition();
     checkPlayer();
@@ -329,6 +398,7 @@ int main() {
     checkExitsAndCheckpoints();
     checkFakeFloorAndPopup();
     checkGhost();
+    checkBoulder();
     cout << "world checks passed: " << passed << "\n";
     return 0;
 }

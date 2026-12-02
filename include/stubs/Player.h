@@ -35,6 +35,8 @@ public:
     void setControlsFlipped(bool flipped);
 
     void kill();
+    // hussain: off only for the final fall through the floor, respawn turns it back on
+    void setFallDeath(bool on);
     void respawn();
     void respawn(const Position& at);
     bool isAlive() const;
@@ -52,6 +54,7 @@ private:
     float gravityScale_;
     bool controlsFlipped_;
     bool alive_;
+    bool fallDeath_;
     int deaths_;
     bool onGround_;
     int moveDir_;

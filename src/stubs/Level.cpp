@@ -83,7 +83,7 @@ void drawCrtBuddy(sf::RenderTarget& target, float x, float y) {
     sceneryBox(target, x + 36, y - 18, 8, 6, sf::Color(236, 128, 176));
 }
 
-// ch1 the false garden — looks peaceful on purpose
+// ch1 the false garden â€” looks peaceful on purpose
 void drawLandMeadow(sf::RenderTarget& target, float time) {
     drawCodedexSkyBand(target, sf::Color(70, 188, 236), sf::Color(186, 236, 252));
     sceneryBox(target, 720, 70, 56, 56, sf::Color(255, 236, 140));
@@ -122,7 +122,7 @@ void drawLandMeadow(sf::RenderTarget& target, float time) {
     drawCrtBuddy(target, 70.f, 368.f + sin(time * 2.2f) * 2.f);
 }
 
-// ch2 the foundry — furnaces and catwalk silhouettes
+// ch2 the foundry â€” furnaces and catwalk silhouettes
 void drawLandFoundry(sf::RenderTarget& target, float time) {
     drawCodedexSkyBand(target, sf::Color(28, 16, 18), sf::Color(90, 42, 28));
     sceneryBox(target, 0, 280, 960, 200, sf::Color(42, 28, 28));
@@ -142,7 +142,7 @@ void drawLandFoundry(sf::RenderTarget& target, float time) {
     sceneryBox(target, 0, 400, 960, 80, sf::Color(32, 22, 22));
 }
 
-// ch3 corrupted servers — racks, glitch, floating braces
+// ch3 corrupted servers â€” racks, glitch, floating braces
 void drawLandServers(sf::RenderTarget& target, float time) {
     sceneryBox(target, 0, 0, 960, 540, sf::Color(10, 12, 28));
     for (int y = 0; y < 54; ++y) {
@@ -172,7 +172,7 @@ void drawLandServers(sf::RenderTarget& target, float time) {
     sceneryBox(target, 0, 430, 960, 50, sf::Color(16, 18, 36));
 }
 
-// ch4 automation plant — arms, belts, ghost-door factory
+// ch4 automation plant â€” arms, belts, ghost-door factory
 void drawLandPlant(sf::RenderTarget& target, float time) {
     drawCodedexSkyBand(target, sf::Color(18, 40, 48), sf::Color(70, 110, 108));
     sceneryBox(target, 0, 300, 960, 180, sf::Color(36, 52, 56));
@@ -188,7 +188,7 @@ void drawLandPlant(sf::RenderTarget& target, float time) {
     sceneryBox(target, 0, 430, 960, 50, sf::Color(28, 40, 44));
 }
 
-// ch5 broken desktop — wallpaper, taskbar, windows
+// ch5 broken desktop â€” wallpaper, taskbar, windows
 void drawLandDesktop(sf::RenderTarget& target, float time) {
     sceneryBox(target, 0, 0, 960, 540, sf::Color(8, 70, 140));
     sceneryBox(target, 0, 0, 960, 28, sf::Color(20, 40, 70));
@@ -207,7 +207,7 @@ void drawLandDesktop(sf::RenderTarget& target, float time) {
     sceneryBox(target, 8, 508, 40, 24, sf::Color(40, 90, 160));
 }
 
-// ch6 system core — reactor rings and pulse
+// ch6 system core â€” reactor rings and pulse
 void drawLandCore(sf::RenderTarget& target, float time) {
     sceneryBox(target, 0, 0, 960, 540, sf::Color(8, 6, 18));
     const float pulse = 0.5f + 0.5f * sin(time * 4.f);
@@ -298,6 +298,7 @@ float Level::getBaseGravity() const { return baseGravity_; }
 void Level::update(float dt, Player& player, DeveloperDirector& dev, PatchManager& patches) {
     sceneTime_ += dt;
     if (sceneTime_ > 500.f) sceneTime_ -= 500.f;
+    hitByTrap_ = false;
     patches.update(dt, player, *this);
     if (plate_) {
         plate_->setPressed(plate_->touches(player) || (ghostOn_ && plate_->touches(ghostBounds_)));
@@ -351,17 +352,26 @@ void Level::update(float dt, Player& player, DeveloperDirector& dev, PatchManage
     checkTraps(player, dev, patches);
     if (!player.isAlive()) return;
     if (chapter_ == 6) {
-        boss_.update(dt, player);
+        if (boss_.isDefeated()) {
+            // hussain: dev is gone, the floor splits open from the middle and you fall out of the game
+            floorOpen_ += 700.f * dt;
+            if (floorOpen_ > 480.f) floorOpen_ = 480.f;
+            setPit(480.f - floorOpen_, 480.f + floorOpen_);
+            // fall all the way off the bottom before the results page shows up
+            player.setFallDeath(false);
+            if (player.getPosition().getY() > 600.f) event_ = LevelEvent::BossWin;
+            return;
+        }
+        boss_.update(dt, player, shieldOn_, shield_);
         if (!player.isAlive()) {
             dev.onPlayerDeath(player, 0);
             dev.maybeDropPatch(player, *this, patches);
             return;
         }
-        if (boss_.takeFakeWin()) {
-            event_ = LevelEvent::BossFakeWin;
-            glitchTimer_ = 3.f;
+        // hussain: once the build glitches out only the floor is left
+        if (boss_.getPhase() != BossPhase::Beams && boss_.getPhase() != BossPhase::Glitch) {
+            for (int i = 0; i < platformCount_; ++i) platforms_[i]->setEnabled(false);
         }
-        else if (boss_.isDefeated()) event_ = LevelEvent::BossWin;
         return;
     }
     if (betrayed_) {
@@ -375,7 +385,10 @@ void Level::update(float dt, Player& player, DeveloperDirector& dev, PatchManage
 }
 
 void Level::draw(sf::RenderTarget& target) const {
-    drawBackground(target);
+    const bool blackedOut = chapter_ == 6 && boss_.getPhase() != BossPhase::Beams
+        && boss_.getPhase() != BossPhase::Glitch;
+    if (blackedOut) sceneryBox(target, 0, 0, 960, 540, sf::Color::Black);
+    else drawBackground(target);
     target.draw(ground_);
     if (pitRight_ > pitLeft_) target.draw(pit_);
     if (chapter_ == 1 && betrayed_ && betrayalTimer_ >= kBetrayalWarn) {
@@ -423,6 +436,8 @@ void Level::checkTraps(Player& player, DeveloperDirector& dev, PatchManager& pat
 
         if (trap->hurtsPlayer(player)) {
             player.kill();
+            hitByTrap_ = true;
+            lastHit_ = trap->getKind();
             dev.onPlayerDeath(player, trap);
             dev.maybeDropPatch(player, *this, patches);
             patches.applyQueued(player, *this);
@@ -467,11 +482,18 @@ void Level::keepOnGround(Player& player) {
 
 void Level::resetTraps() {
     boss_.reset();
+    if (chapter_ == 6 && floorOpen_ > 0.f) setPit(0.f, 0.f);
+    floorOpen_ = 0.f;
     ghostOn_ = false;
     popupOn_ = false;
+    hitByTrap_ = false;
     if (plate_) plate_->reset();
     if (door_) door_->reset();
-    for (int i = 0; i < platformCount_; ++i) platforms_[i]->reset();
+    for (int i = 0; i < platformCount_; ++i) {
+        platforms_[i]->reset();
+        // the final fight switches ledges off, a restart brings them back
+        if (chapter_ == 6) platforms_[i]->setEnabled(true);
+    }
     for (int i = 0; i < trapCount_; ++i) {
         if (traps_[i]) traps_[i]->reset();
     }
@@ -496,6 +518,9 @@ void Level::clearWorld() {
     platformCount_ = 0;
     ghostOn_ = false;
     popupOn_ = false;
+    hitByTrap_ = false;
+    shieldOn_ = false;
+    floorOpen_ = 0.f;
     boss_.reset();
     delete checkpoint_;
     checkpoint_ = 0;
@@ -590,6 +615,15 @@ void Level::setInteractionBounds(bool ghostOn, const sf::FloatRect& ghost, bool 
     popupBounds_ = popup;
 }
 
+bool Level::wasLastHitBy(TrapKind kind) const {
+    return hitByTrap_ && lastHit_ == kind;
+}
+
+void Level::setShield(bool on, const sf::FloatRect& shield) {
+    shieldOn_ = on;
+    shield_ = shield;
+}
+
 void Level::addPlatform(Platform* platform) {
     if (!platform) return;
     if (platformCount_ >= MAX_PLATFORMS) { delete platform; return; }
@@ -655,6 +689,8 @@ void Level::keepOnScreen(Player& player) {
 
 bool Level::isGhostDoorOpen() const { return door_ && door_->isOpen(); }
 const DeveloperBoss& Level::getBoss() const { return boss_; }
+bool Level::takeBossBlocked() { return boss_.takeBlocked(); }
+bool Level::takeBossLockedOn() { return boss_.takeLockedOn(); }
 
 LevelEvent Level::takeEvent() {
     const LevelEvent result = event_;
@@ -670,8 +706,8 @@ float Level::getBetrayalSecondsLeft() const {
 }
 
 string Level::getBetrayalHint() const {
-    if (chapter_ == 1) return "floor near the fake door is about to leave — jump to the real exit";
-    if (chapter_ == 2) return "finish spikes are deploying — move left, then use the far right door";
+    if (chapter_ == 1) return "floor near the fake door is about to leave â€” jump to the real exit";
+    if (chapter_ == 2) return "finish spikes are deploying â€” move left, then use the far right door";
     if (chapter_ == 3) return "wrong door. real exit opens on the right after the timer";
     if (chapter_ == 4) return "ghost bait complete. real exit is further right";
     if (chapter_ == 5) return "cookies accepted. drag bridge if you need it, then far exit";

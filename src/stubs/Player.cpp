@@ -24,6 +24,7 @@ Player::Player()
       gravityScale_(1.f),
       controlsFlipped_(false),
       alive_(true),
+      fallDeath_(true),
       deaths_(0),
       onGround_(false),
       moveDir_(0),
@@ -98,7 +99,7 @@ void Player::update(float dt) {
     onGround_ = false;
     syncBody();
 
-    if (pos_.getY() > kFallDeathY) {
+    if (fallDeath_ && pos_.getY() > kFallDeathY) {
         kill();
     }
 }
@@ -189,11 +190,14 @@ void Player::kill() {
 
 void Player::respawn() { respawn(spawn_); }
 
+void Player::setFallDeath(bool on) { fallDeath_ = on; }
+
 void Player::respawn(const Position& at) {
     setPosition(at);
     spawn_ = at;
     velocity_ = Position(0.f, 0.f);
     alive_ = true;
+    fallDeath_ = true;
     // spawn might be in the air, level checks the ground again
     onGround_ = false;
     moveDir_ = 0;

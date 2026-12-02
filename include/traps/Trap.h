@@ -9,7 +9,8 @@ class Player;
 enum class TrapKind {
     Spike,
     FakePlatform,
-    ControlSwap
+    ControlSwap,
+    Boulder
 };
 
 // base trap, each type does its own annoying thing

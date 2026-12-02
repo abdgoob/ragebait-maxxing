@@ -17,4 +17,7 @@ public:
     static Trap* makeSneakyFloor(const Position& pos, float w, float h, float holdDelay);
     static Trap* makeLateFloor(const Position& pos, float w, float h);
     static Trap* makeCtrlPad(const Position& pos);
+    // hussain: rolling boulder, triggerX below 0 starts the countdown right away
+    static Trap* makeBoulder(float dropX, float dropDelay, float startSpeed, float maxSpeed, float stopX,
+                             float triggerX = -1.f, bool showWhileWaiting = false);
 };

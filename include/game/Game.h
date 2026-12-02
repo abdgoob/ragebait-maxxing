@@ -11,6 +11,7 @@
 #include "game/RunSummary.h"
 #include "ui/GameUI.h"
 #include "ui/PopupWindow.h"
+#include "ui/TauntBox.h"
 
 using namespace std;
 
@@ -63,7 +64,9 @@ public:
     sf::FloatRect getPlayerBounds() const;
     bool isPlayerOnGround() const;
     float getBossWarningX() const;
-    bool areBossControlsReversed() const;
+    BossPhase getBossPhase() const;
+    sf::FloatRect getTauntBounds() const;
+    const string& getTauntMessage() const;
     int getHighestUnlockedChapter() const;
     MenuPage getMenuPage() const;
     bool isSoundMuted() const;
@@ -80,6 +83,12 @@ public:
     sf::FloatRect getGhostBounds() const;
     bool hasPopupPlatform() const;
     sf::FloatRect getPopupPlatformBounds() const;
+    // chapter 5 has two popups (0 big, 1 small), only one of them works per attempt
+    const PopupWindow& getPopup(int index) const;
+    int getWorkingPopup() const;
+    void setWorkingPopup(int index);
+    // hussain: chapter 5 hint, empty until you die once, then it fits how you died
+    const char* getDeathHint() const;
 
     void update(float dt, bool left, bool right, bool jump);
     void draw(sf::RenderTarget& target) const;
@@ -98,6 +107,8 @@ private:
     AttemptRecorder attempts_;
     GhostReplay ghost_;
     PopupWindow popup_;
+    PopupWindow popupSmall_;
+    TauntBox taunt_;
     ProgressSave progress_;
     RunSummary summary_;
     string savePath_;
@@ -106,11 +117,14 @@ private:
     bool ghostReplayEnabled_;
     bool interfacePopupEnabled_;
     int shownPatch_;
-    float messageTimer_;
     float patchPopupTimer_;
     float stateTimer_;
     float sceneClock_;
-    string message_;
+    float deathTimer_;
+    float menuDrop_; // below 0 means no drop playing on the menu
+    int workingPopup_; // 0 big box, 1 small box
+    int deathHint_;    // 0 none yet, 1 fell in the gap, 2 boulder, 3 spikes
+    BossPhase bossPhaseSeen_;
     string patchMessage_;
     MenuPage menuPage_;
 
@@ -121,7 +135,15 @@ private:
     void handleMenuKey(sf::Keyboard::Key key);
     void handleMenuClick(const sf::Vector2f& mouse);
     void showMessage(const string& words);
+    void showMessage(const string& words, float seconds);
     void resumeAfterFakeVictory();
+    // hussain: dying puts you straight back at the checkpoint or the start, no popup
+    void respawnAfterDeath();
+    void setPopupsEnabled(bool on);
+    void releasePopups();
+    void drawMenuPlayer(sf::RenderTarget& target) const;
+    void updateBossTalk();
+    void drawGlitch(sf::RenderTarget& target, float progress) const;
     void checkPatchMessage();
     void beginIntro();
     void skipIntro();

@@ -14,6 +14,37 @@ void checkTextures(sf::RenderTexture& target);
 void checkLaterChapters(sf::RenderTexture& target);
 void checkLaterWorld();
 
+// hussain: presses both popup x's (each dodges once) and drops the working box with its corner at left, top
+void setupPopupBridge(Game& game, float left, float top) {
+    for (int i = 0; i < 2; ++i) {
+        for (int tries = 0; tries < 2; ++tries) {
+            const sf::FloatRect close = game.getPopup(i).getCloseBounds();
+            game.mousePressed(sf::Vector2f(close.left + 5.f, close.top + 5.f));
+        }
+    }
+    const sf::FloatRect title = game.getPopup(game.getWorkingPopup()).getTitleBounds();
+    game.mousePressed(sf::Vector2f(title.left + 40.f, title.top + 10.f));
+    game.mouseMoved(sf::Vector2f(left + 40.f, top + 10.f));
+    game.mouseReleased();
+}
+
+// hussain: presses both x's twice and drops both boxes so their right edges line up, no idea which one is real
+void setupBothPopups(Game& game, float left, float top) {
+    const float right = left + game.getPopup(0).getTitleBounds().width;
+    for (int i = 0; i < 2; ++i) {
+        for (int tries = 0; tries < 2; ++tries) {
+            const sf::FloatRect close = game.getPopup(i).getCloseBounds();
+            game.mousePressed(sf::Vector2f(close.left + 5.f, close.top + 5.f));
+        }
+    }
+    for (int i = 0; i < 2; ++i) {
+        const sf::FloatRect title = game.getPopup(i).getTitleBounds();
+        game.mousePressed(sf::Vector2f(title.left + 40.f, title.top + 10.f));
+        game.mouseMoved(sf::Vector2f(right - title.width + 40.f, top + 10.f));
+        game.mouseReleased();
+    }
+}
+
 const char* kTestSave = "game_flow_test_save.txt";
 const char* kBadSave = "game_flow_bad_save.txt";
 
@@ -73,20 +104,21 @@ void checkPopup() {
     check(!popup.isEnabled() && !popup.isOpen(), "popup starts disabled outside its chapter");
     popup.setEnabled(true);
     check(popup.isOpen() && !popup.isPlatform(), "enabled popup starts open");
-    check(popup.press(sf::Vector2f(600.f, 240.f)), "title bar accepts drag");
+    check(popup.press(sf::Vector2f(600.f, 220.f)), "title bar accepts drag");
     popup.move(sf::Vector2f(310.f, 320.f));
     check(!popup.isPlatform(), "dragging is not a platform yet");
     popup.release();
     check(popup.isPlatform(), "dropped popup exposes a platform");
-    check(fabs(popup.getPlatformBounds().left - 250.f) < 0.01f, "drag keeps the original grab offset");
+    check(fabs(popup.getPlatformBounds().left - 270.f) < 0.01f, "drag keeps the original grab offset");
     popup.reset();
     popup.setEnabled(true);
-    popup.press(sf::Vector2f(830.f, 238.f));
-    check(popup.isOpen(), "close button dodges first click");
-    popup.press(sf::Vector2f(565.f, 238.f));
-    popup.press(sf::Vector2f(830.f, 238.f));
-    popup.press(sf::Vector2f(565.f, 238.f));
-    check(!popup.isOpen() && !popup.isPlatform(), "close eventually works");
+    // hussain: the x dodges once, the second press switches the box on instead of closing it
+    sf::FloatRect close = popup.getCloseBounds();
+    popup.press(sf::Vector2f(close.left + 5.f, close.top + 5.f));
+    check(popup.isOpen() && !popup.isCrossed(), "close button dodges first click");
+    close = popup.getCloseBounds();
+    popup.press(sf::Vector2f(close.left + 5.f, close.top + 5.f));
+    check(popup.isOpen() && popup.isCrossed(), "pressing the moved x marks the box without closing it");
     popup.setEnabled(false);
     check(!popup.isEnabled() && !popup.press(sf::Vector2f(550.f, 230.f)), "disabled popup ignores input");
 }
@@ -198,20 +230,24 @@ int main() {
     for (int i = 0; i < 600 && game.getState() == GameState::Playing; ++i) {
         game.update(1.f / 60.f, false, true, false);
     }
-    check(game.getState() == GameState::Dead, "walking into a trap opens death screen");
+    check(game.getState() == GameState::Dead, "walking into a trap starts the short death flash");
     check(game.getRunSummary().getRunDeaths() == 1, "death updates the run summary");
     snapshot(game, target, "dead");
-    game.handleKey(sf::Keyboard::Enter);
-    check(game.getState() == GameState::Playing, "enter retries after death");
-    check(game.getRunSummary().getRetries() == 1, "retry updates the run summary");
+    // hussain: no death popup anymore, you are put straight back in
+    for (int i = 0; i < 60 && game.getState() == GameState::Dead; ++i) game.update(1.f / 60.f, false, false, false);
+    check(game.getState() == GameState::Playing, "player respawns automatically after dying");
+    check(game.getRunSummary().getRetries() == 0, "automatic respawn is not counted as a retry");
+    check(game.getPlayerBounds().left < 120.f, "respawn without a checkpoint goes back to the start");
+    const string firstDeathTaunt = game.getTauntMessage();
     game.enableGhostReplay();
     for (int i = 0; i < 600 && game.getState() == GameState::Playing; ++i) {
         game.update(1.f / 60.f, false, true, false);
     }
     check(game.getState() == GameState::Dead, "second death queues the existing patch");
+    check(game.getTauntMessage() != firstDeathTaunt, "developer taunt changes on every death");
     snapshot(game, target, "dead_patch");
-    checkFrozenScreen(game, target);
     game.retry();
+    check(game.getRunSummary().getRetries() == 1, "manual restart still counts as a retry");
     check(game.hasGhost(), "ghost integration can use the previous attempt");
     snapshot(game, target, "ghost_hook");
     snapshot(game, target, "playing_patch");
@@ -220,10 +256,31 @@ int main() {
     checkFrozenScreen(game, target);
     game.resume();
     game.enableInterfacePopup();
-    game.mousePressed(sf::Vector2f(600.f, 240.f));
-    game.mouseMoved(sf::Vector2f(310.f, 320.f));
+    // dropping the working box without pressing the x's does nothing
+    const sf::FloatRect title = game.getPopup(game.getWorkingPopup()).getTitleBounds();
+    game.mousePressed(sf::Vector2f(title.left + 40.f, title.top + 10.f));
+    game.mouseMoved(sf::Vector2f(310.f, 330.f));
     game.mouseReleased();
+    check(!game.hasPopupPlatform(), "popup does not hold you until its x is pressed");
+    game.enableInterfacePopup();
+    setupPopupBridge(game, 270.f, 320.f);
     check(game.hasPopupPlatform(), "game exposes the dropped popup to level collision code");
+    // the other box looks the same but holds nothing
+    game.enableInterfacePopup();
+    game.setWorkingPopup(0);
+    for (int i = 0; i < 2; ++i) {
+        for (int tries = 0; tries < 2; ++tries) {
+            const sf::FloatRect close = game.getPopup(i).getCloseBounds();
+            game.mousePressed(sf::Vector2f(close.left + 5.f, close.top + 5.f));
+        }
+    }
+    const sf::FloatRect smallTitle = game.getPopup(1).getTitleBounds();
+    game.mousePressed(sf::Vector2f(smallTitle.left + 40.f, smallTitle.top + 10.f));
+    game.mouseMoved(sf::Vector2f(310.f, 330.f));
+    game.mouseReleased();
+    check(!game.hasPopupPlatform(), "only the working popup becomes a platform");
+    game.enableInterfacePopup();
+    setupPopupBridge(game, 270.f, 320.f);
     snapshot(game, target, "popup_hook");
     game.showFakeVictory();
     check(game.getState() == GameState::FakeVictory, "fake victory has its own frozen screen");
@@ -237,7 +294,11 @@ int main() {
         check(game.getState() == GameState::ChapterClear, "exit hook opens chapter review");
         game.update(0.05f, false, false, false);
         snapshot(game, target, "review" + to_string(chapter));
-        game.continueChapter();
+        // clicking the drawn continue button must load the next chapter, not the menu
+        if (chapter == 1) game.mousePressed(sf::Vector2f(480.f, 430.f));
+        else game.continueChapter();
+        if (chapter == 1) check(game.getState() != GameState::Menu && game.getCurrentChapter() == 2,
+                                "clicking continue goes to the next chapter");
         skipIntro(game);
         check(game.getState() == (chapter < 6 ? GameState::Playing : GameState::Victory), "six chapters advance to final results");
         check(game.getHighestUnlockedChapter() >= chapter + (chapter < 6 ? 1 : 0), "chapter completion unlocks progress");

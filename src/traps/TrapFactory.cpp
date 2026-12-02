@@ -1,4 +1,5 @@
 #include "traps/TrapFactory.h"
+#include "traps/BoulderTrap.h"
 #include "traps/ControlTrap.h"
 #include "traps/FakePlatform.h"
 #include "traps/SpikeTrap.h"
@@ -41,4 +42,9 @@ Trap* TrapFactory::makeLateFloor(const Position& pos, float w, float h) {
 
 Trap* TrapFactory::makeCtrlPad(const Position& pos) {
     return new ControlTrap(pos, 44.f, 16.f);
+}
+
+Trap* TrapFactory::makeBoulder(float dropX, float dropDelay, float startSpeed, float maxSpeed, float stopX,
+                               float triggerX, bool showWhileWaiting) {
+    return new BoulderTrap(dropX, dropDelay, startSpeed, maxSpeed, stopX, triggerX, showWhileWaiting);
 }
